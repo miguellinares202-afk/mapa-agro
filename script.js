@@ -96,18 +96,31 @@ document.querySelectorAll(".province").forEach(btn => btn.addEventListener("clic
 }));
 cropSelect.addEventListener("change", () => { cultivoActivo = cropSelect.value; actualizar(); });
 document.getElementById("searchInput").addEventListener("input", e => { busqueda = e.target.value; actualizar(); });
-document.getElementById("clearFilters").addEventListener("click", () => {
-  provinciaActiva = "all"; cultivoActivo = "all"; busqueda = "";
-  cropSelect.value = "all"; document.getElementById("searchInput").value = "";
-  document.querySelectorAll(".province").forEach(b => b.classList.toggle("active", b.dataset.province === "all"));
+function limpiarTodosLosFiltros() {
+  // Restablece los filtros generales de búsqueda, provincia y cultivo.
+  provinciaActiva = "all";
+  cultivoActivo = "all";
+  busqueda = "";
+  cropSelect.value = "all";
+  document.getElementById("searchInput").value = "";
+  document.querySelectorAll(".province").forEach(b =>
+    b.classList.toggle("active", b.dataset.province === "all")
+  );
+
+  // Restablece también la selección de ruta en ZONAS ASIGNADAS:
+  // todos los establecimientos que continúan asignados vuelven a marcarse.
+  if (typeof routeSelectedIds !== "undefined" && typeof assignedZones !== "undefined") {
+    routeSelectedIds.clear();
+    Object.keys(assignedZones).forEach(id => routeSelectedIds.add(id));
+    if (typeof renderAssignedZones === "function") renderAssignedZones();
+    if (typeof clearCalculatedRoute === "function") clearCalculatedRoute();
+    if (typeof updateRouteSelectionUI === "function") updateRouteSelectionUI();
+  }
+
   actualizar();
-});
-document.getElementById("resetMap").addEventListener("click", () => {
-  provinciaActiva = "all"; cultivoActivo = "all"; busqueda = "";
-  cropSelect.value = "all"; document.getElementById("searchInput").value = "";
-  document.querySelectorAll(".province").forEach(b => b.classList.toggle("active", b.dataset.province === "all"));
-  actualizar();
-});
+}
+document.getElementById("clearFilters").addEventListener("click", limpiarTodosLosFiltros);
+document.getElementById("resetMap").addEventListener("click", limpiarTodosLosFiltros);
 
 // ---------------------------------------------------------------------------
 // ASIGNACIÓN DE ZONAS POR RADIO (versión web)
