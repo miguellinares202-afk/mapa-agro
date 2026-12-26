@@ -307,8 +307,24 @@ function clearCalculatedRoute() {
   const results = document.getElementById("routeResults");
   if (results) { results.classList.add("hidden"); results.innerHTML = ""; }
 }
+function clearAllRoutes() {
+  // Elimina el recorrido calculado, sus paradas y el origen temporal.
+  clearCalculatedRoute();
+  if (routeOriginMarker) { map.removeLayer(routeOriginMarker); routeOriginMarker = null; }
+  routeOrigin = null;
+  routeChoosingOrigin = false;
+  map.getContainer().style.cursor = "";
+  routeSelectedIds.clear();
+  document.querySelectorAll(".route-check").forEach(check => { check.checked = false; });
+  document.getElementById("routeOriginText").textContent = "Origen: pendiente de seleccionar";
+  updateRouteSelectionUI();
+}
 document.getElementById("btnRouteMode").addEventListener("click", openRoutePanel);
 document.getElementById("closeRoute").addEventListener("click", closeRoutePanel);
+document.getElementById("clearRoutes").addEventListener("click", () => {
+  clearAllRoutes();
+  alert("Se borraron la ruta, el punto de partida y las paradas seleccionadas. Las zonas asignadas no se modificaron.");
+});
 document.getElementById("chooseOrigin").addEventListener("click", () => {
   routeChoosingOrigin = true;
   map.getContainer().style.cursor = "crosshair";

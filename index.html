@@ -60,7 +60,7 @@
         <div class="route-summary"><strong id="routeSelectedCount">0</strong><span>establecimientos seleccionados</span></div>
         <button id="chooseOrigin" class="secondary-btn">⌖ Elegir origen en el mapa</button>
         <div id="routeOriginText" class="route-origin-text">Origen: pendiente de seleccionar</div>
-        <button id="calculateRoute" class="primary-btn" disabled>Calcular ruta optimizada</button>
+        <div class="route-button-row"><button id="calculateRoute" class="primary-btn" disabled>Calcular ruta optimizada</button><button id="clearRoutes" class="secondary-btn" type="button">⌫ Borrar rutas</button></div>
         <div id="routeResults" class="route-results hidden"></div>
         <p class="zone-note">El orden se optimiza mediante proximidad y el recorrido se calcula por carreteras con OSRM. El tiempo es estimado y no incorpora tráfico en tiempo real.</p>
       </section>
@@ -68,6 +68,6 @@
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="datos.js"></script>
-  <script src="script.js?v=20261226-2"></script>
+  <script src="script.js?v=20261226-3"></script>
 </body>
 </html>
