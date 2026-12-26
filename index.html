@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mapa interactivo de establecimientos agroindustriales del departamento de Ica.">
+  <title>Mapa Agroindustrial | Ica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">🌱</div><div><div class="eyebrow">VISOR GEOGRÁFICO</div><h1>Mapa Agroindustrial de Ica</h1></div></div>
+    <div class="top-note"><span class="live-dot"></span> 62 establecimientos registrados</div>
+  </header>
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="intro"><div class="eyebrow">EXPLORAR INFORMACIÓN</div><h2>Establecimientos<br>agroindustriales</h2><p>Consulta su ubicación y los cultivos asociados en las provincias de Ica.</p></section>
+      <section class="stats"><div class="stat"><strong id="totalCount">62</strong><span>Establecimientos</span></div><div class="stat"><strong id="visibleCount">62</strong><span>En el mapa</span></div></section>
+      <section class="filter-section"><label class="section-label" for="searchInput">BUSCAR ESTABLECIMIENTO</label><input id="searchInput" type="search" placeholder="Nombre, fundo o distrito…"></section>
+      <section class="filter-section"><div class="section-label">FILTRAR POR PROVINCIA</div><div class="province-list" id="provinceFilters">
+        <button class="province active" data-province="all">Todas <span id="count-all">62</span></button>
+        <button class="province" data-province="Ica">Ica <span id="count-ica">0</span></button>
+        <button class="province" data-province="Pisco">Pisco <span id="count-pisco">0</span></button>
+        <button class="province" data-province="Chincha">Chincha <span id="count-chincha">0</span></button>
+        <button class="province" data-province="Nazca">Nazca <span id="count-nazca">0</span></button>
+      </div></section>
+      <section class="filter-section"><label class="section-label" for="cropSelect">🌱 FILTRAR POR CULTIVO</label><select id="cropSelect"><option value="all">Todos los cultivos</option></select></section>
+      <div class="results-head"><span class="section-label">ESTABLECIMIENTOS</span><button id="clearFilters" class="clear-btn">Limpiar filtros</button></div>
+      <div id="results" class="results"></div>
+      <footer>Datos de establecimientos agroindustriales · Departamento de Ica</footer>
+    </aside>
+    <section class="map-area"><div class="map-toolbar"><div><strong>Distribución geográfica</strong><span id="mapSubtitle">Todos los establecimientos</span></div><button id="resetMap" class="map-btn">⌖ Ver todos</button></div><div id="map" role="application" aria-label="Mapa interactivo de establecimientos agroindustriales de Ica"></div><div class="map-legend"><span><i class="legend-dot ica"></i>Ica</span><span><i class="legend-dot pisco"></i>Pisco</span><span><i class="legend-dot chincha"></i>Chincha</span><span><i class="legend-dot nazca"></i>Nazca</span></div></section>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="datos.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
