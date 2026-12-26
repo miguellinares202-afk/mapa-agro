@@ -1,12 +1,10 @@
-# Mapa Agroindustrial de Ica
+MAPA AGROINDUSTRIAL DE ICA - VERSION WEB
 
-Página web estática con Leaflet.js. Incluye filtros por provincia, cultivo y búsqueda de establecimientos.
+Archivos: index.html, style.css, script.js, datos.js.
 
-## Publicar en GitHub Pages
-1. Sube `index.html`, `style.css`, `script.js` y `datos.js` a la raíz del repositorio `mapa-agro`.
-2. En GitHub abre **Settings → Pages**.
-3. En **Build and deployment**, elige **Deploy from a branch**.
-4. Selecciona la rama **main** y la carpeta **/(root)**; pulsa **Save**.
-5. Espera la publicación. La dirección será `https://miguellinares202-afk.github.io/mapa-agro/`.
+Para publicar: subir los cuatro archivos a la raiz del repositorio mapa-agro y activar GitHub Pages desde main / (root).
 
-El mapa usa Leaflet y los mapas base de OpenStreetMap mediante CDN, por lo que requiere conexión a internet.
+Incluye filtros por provincia y cultivo, busqueda, marcadores y asignacion de zonas por radio.
+
+IMPORTANTE SOBRE ASIGNACION DE ZONAS:
+Las asignaciones se guardan en el almacenamiento local del navegador (localStorage) de la persona que las realiza. No actualizan los datos publicados en GitHub ni se comparten automaticamente con otros visitantes. Si se borran los datos del navegador, se pueden perder.

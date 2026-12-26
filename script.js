@@ -106,3 +106,90 @@ document.getElementById("resetMap").addEventListener("click", () => {
   actualizar();
 });
 actualizar();
+
+// ---------------------------------------------------------------------------
+// ASIGNACIÓN DE ZONAS POR RADIO (versión web)
+// ---------------------------------------------------------------------------
+const zoneColors = { Ica: "#2563eb", Pisco: "#059669", Chincha: "#d97706", Nazca: "#7c3aed" };
+let zoneMode = false;
+let zoneCenterMarker = null;
+let zoneCircle = null;
+let zonePreviewLayer = L.layerGroup().addTo(map);
+let zoneSavedLayer = L.layerGroup().addTo(map);
+let clientsInRadius = [];
+let assignedZones = {};
+try { assignedZones = JSON.parse(localStorage.getItem("mapaAgroAsignaciones") || "{}"); } catch { assignedZones = {}; }
+
+function getRadiusKm() { return Number(document.getElementById("radiusSlider").value); }
+function evaluateZoneRadius() {
+  if (!zoneCenterMarker || !zoneCircle) return;
+  const center = zoneCenterMarker.getLatLng();
+  const radius = zoneCircle.getRadius();
+  clientsInRadius = ESTABLECIMIENTOS.filter(e => map.distance(center, [e.lat, e.lng]) <= radius);
+  document.getElementById("zonePreviewCount").textContent = clientsInRadius.length;
+  zonePreviewLayer.clearLayers();
+  clientsInRadius.forEach(e => {
+    L.circleMarker([e.lat, e.lng], { radius: 8, color: "#e11d48", weight: 2, fillColor: "#fecdd3", fillOpacity: .85 }).addTo(zonePreviewLayer);
+  });
+}
+function updateRadius() {
+  const km = getRadiusKm();
+  document.getElementById("radiusValue").textContent = `${km.toFixed(1)} km`;
+  if (zoneCircle) { zoneCircle.setRadius(km * 1000); evaluateZoneRadius(); }
+}
+function activateZoneMode() {
+  if (zoneMode) return;
+  zoneMode = true;
+  document.getElementById("zonePanel").classList.remove("hidden");
+  document.getElementById("btnZoneMode").classList.add("active");
+  const center = map.getCenter();
+  const color = zoneColors[document.getElementById("zoneSelect").value] || "#2563eb";
+  zoneCenterMarker = L.marker(center, { draggable: true, zIndexOffset: 2000 }).addTo(map);
+  zoneCircle = L.circle(center, { radius: getRadiusKm() * 1000, color, fillColor: color, fillOpacity: .13, weight: 2, dashArray: "6 6" }).addTo(map);
+  zoneCenterMarker.on("drag", e => { zoneCircle.setLatLng(e.target.getLatLng()); evaluateZoneRadius(); });
+  evaluateZoneRadius();
+}
+function deactivateZoneMode() {
+  zoneMode = false;
+  document.getElementById("zonePanel").classList.add("hidden");
+  document.getElementById("btnZoneMode").classList.remove("active");
+  if (zoneCenterMarker) map.removeLayer(zoneCenterMarker);
+  if (zoneCircle) map.removeLayer(zoneCircle);
+  zoneCenterMarker = null; zoneCircle = null; clientsInRadius = [];
+  zonePreviewLayer.clearLayers();
+}
+function saveZoneAssignment() {
+  if (!clientsInRadius.length) { alert("No hay establecimientos dentro del radio seleccionado."); return; }
+  const zone = document.getElementById("zoneSelect").value;
+  const assignedCount = clientsInRadius.length;
+  clientsInRadius.forEach(e => { assignedZones[e.id] = zone; });
+  localStorage.setItem("mapaAgroAsignaciones", JSON.stringify(assignedZones));
+  drawSavedZones();
+  deactivateZoneMode();
+  alert(`${assignedCount} establecimientos asignados a la zona ${zone}. La asignación quedó guardada en este navegador.`);
+}
+function drawSavedZones() {
+  zoneSavedLayer.clearLayers();
+  const grouped = {};
+  Object.entries(assignedZones).forEach(([id, zone]) => {
+    const e = ESTABLECIMIENTOS.find(x => x.id === id);
+    if (!e) return;
+    (grouped[zone] ||= []).push(e);
+  });
+  Object.entries(grouped).forEach(([zone, entries]) => {
+    const latlngs = entries.map(e => [e.lat, e.lng]);
+    if (latlngs.length > 1) {
+      L.polyline(latlngs, { color: zoneColors[zone] || "#2563eb", weight: 2, opacity: .55, dashArray: "5 5" }).addTo(zoneSavedLayer);
+    }
+  });
+}
+
+document.getElementById("btnZoneMode").addEventListener("click", () => zoneMode ? deactivateZoneMode() : activateZoneMode());
+document.getElementById("closeZone").addEventListener("click", deactivateZoneMode);
+document.getElementById("cancelZone").addEventListener("click", deactivateZoneMode);
+document.getElementById("saveZone").addEventListener("click", saveZoneAssignment);
+document.getElementById("radiusSlider").addEventListener("input", updateRadius);
+document.getElementById("zoneSelect").addEventListener("change", () => {
+  if (zoneCircle) { const c = zoneColors[document.getElementById("zoneSelect").value] || "#2563eb"; zoneCircle.setStyle({ color: c, fillColor: c }); }
+});
+drawSavedZones();

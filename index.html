@@ -33,7 +33,21 @@
       <div id="results" class="results"></div>
       <footer>Datos de establecimientos agroindustriales · Departamento de Ica</footer>
     </aside>
-    <section class="map-area"><div class="map-toolbar"><div><strong>Distribución geográfica</strong><span id="mapSubtitle">Todos los establecimientos</span></div><button id="resetMap" class="map-btn">⌖ Ver todos</button></div><div id="map" role="application" aria-label="Mapa interactivo de establecimientos agroindustriales de Ica"></div><div class="map-legend"><span><i class="legend-dot ica"></i>Ica</span><span><i class="legend-dot pisco"></i>Pisco</span><span><i class="legend-dot chincha"></i>Chincha</span><span><i class="legend-dot nazca"></i>Nazca</span></div></section>
+    <section class="map-area"><div class="map-toolbar"><div><strong>Distribución geográfica</strong><span id="mapSubtitle">Todos los establecimientos</span></div><div class="toolbar-actions"><button id="btnZoneMode" class="map-btn zone-action">◎ Asignar Zona</button><button id="resetMap" class="map-btn">⌖ Ver todos</button></div></div><div id="map" role="application" aria-label="Mapa interactivo de establecimientos agroindustriales de Ica"></div>
+      <section id="zonePanel" class="zone-panel hidden" aria-label="Asignación de zona por radio">
+        <div class="zone-panel-head"><strong>◎ Asignación de Zona por Radio</strong><button id="closeZone" aria-label="Cerrar">×</button></div>
+        <p class="zone-help">☝ Arrastra el marcador en el mapa para posicionar el centro del radio.</p>
+        <label for="zoneSelect">Zona a asignar:</label>
+        <select id="zoneSelect">
+          <option value="Ica">Ica</option><option value="Pisco">Pisco</option><option value="Chincha">Chincha</option><option value="Nazca">Nazca</option>
+        </select>
+        <div class="radius-head"><label for="radiusSlider">Radio de cobertura:</label><strong id="radiusValue">3.5 km</strong></div>
+        <input id="radiusSlider" class="radius-slider" type="range" min="0.5" max="20" step="0.5" value="3.5">
+        <div class="zone-preview"><strong id="zonePreviewCount">0</strong><span>establecimientos seleccionados dentro del radio</span></div>
+        <p class="zone-note">La asignación se guarda en este navegador. No modifica los datos públicos del sitio para otros visitantes.</p>
+        <div class="zone-actions"><button id="cancelZone" class="secondary-btn">Cancelar</button><button id="saveZone" class="primary-btn">✓ Guardar Zona</button></div>
+      </section>
+      <div class="map-legend"><span><i class="legend-dot ica"></i>Ica</span><span><i class="legend-dot pisco"></i>Pisco</span><span><i class="legend-dot chincha"></i>Chincha</span><span><i class="legend-dot nazca"></i>Nazca</span></div></section>
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="datos.js"></script>
