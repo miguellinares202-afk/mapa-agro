@@ -65,14 +65,16 @@ function actualizar() {
   document.getElementById("mapSubtitle").textContent =
     `${lista.length} establecimiento${lista.length === 1 ? "" : "s"} según los filtros seleccionados`;
   document.getElementById("results").innerHTML = lista.length ? lista.map(e =>
-    `<button class="result-item" data-id="${escapar(e.id)}"><strong>${escapar(e.packing || e.nombre)}</strong><small>${escapar(e.provincia)} · ${escapar(e.distrito)} · ${escapar(e.id)}</small></button>`
+    `<div class="result-item result-select"><input type="checkbox" class="route-check" data-route-id="${escapar(e.id)}" aria-label="Incluir ${escapar(e.packing || e.nombre)} en la ruta"><span><strong>${escapar(e.packing || e.nombre)}</strong><small>${escapar(e.provincia)} · ${escapar(e.distrito)} · ${escapar(e.id)}</small></span></div>`
   ).join("") : `<div class="empty">No se encontraron establecimientos con estos filtros.</div>`;
 
-  document.querySelectorAll(".result-item").forEach(btn => btn.addEventListener("click", () => {
-    const e = ESTABLECIMIENTOS.find(x => x.id === btn.dataset.id);
-    const marker = marcadoresPorId.get(btn.dataset.id);
-    if (e && marker) { map.setView([e.lat, e.lng], 13); marker.openPopup(); }
-  }));
+  document.querySelectorAll(".route-check").forEach(check => {
+    check.checked = routeSelectedIds.has(check.dataset.routeId);
+    check.addEventListener("change", () => {
+      if (check.checked) routeSelectedIds.add(check.dataset.routeId); else routeSelectedIds.delete(check.dataset.routeId);
+      updateRouteSelectionUI();
+    });
+  });
 
   ["all", "Ica", "Pisco", "Chincha", "Nazca"].forEach(p => {
     const n = p === "all" ? ESTABLECIMIENTOS.length : ESTABLECIMIENTOS.filter(e => e.provincia === p).length;
@@ -120,6 +122,76 @@ let clientsInRadius = [];
 let assignedZones = {};
 try { assignedZones = JSON.parse(localStorage.getItem("mapaAgroAsignaciones") || "{}"); } catch { assignedZones = {}; }
 
+function renderAssignedZones() {
+  const container = document.getElementById("assignedZonesList");
+  const totalElement = document.getElementById("assignedTotal");
+  if (!container || !totalElement) return;
+
+  const grouped = { Ica: [], Pisco: [], Chincha: [], Nazca: [] };
+  Object.entries(assignedZones).forEach(([id, zone]) => {
+    const establishment = ESTABLECIMIENTOS.find(e => e.id === id);
+    if (establishment && grouped[zone]) grouped[zone].push(establishment);
+  });
+
+  const total = Object.values(grouped).reduce((sum, entries) => sum + entries.length, 0);
+  totalElement.textContent = total;
+
+  const sections = Object.entries(grouped).filter(([, entries]) => entries.length > 0);
+  if (!sections.length) {
+    container.innerHTML = '<div class="empty">Todavía no hay establecimientos asignados.</div>';
+    return;
+  }
+
+  container.innerHTML = sections.map(([zone, entries]) => `
+    <section class="assigned-zone-group">
+      <button class="assigned-zone-title" type="button" data-zone-toggle="${escapar(zone)}" aria-expanded="true">
+        <span><i class="assigned-dot" style="--zone-color:${zoneColors[zone]}"></i>Zona ${escapar(zone)}</span>
+        <span class="assigned-zone-count">${entries.length} <span class="assigned-chevron">▾</span></span>
+      </button>
+      <div class="assigned-zone-items" data-zone-items="${escapar(zone)}">
+        ${entries.map(e => `
+          <button class="assigned-item" type="button" data-assigned-id="${escapar(e.id)}">
+            <strong>${escapar(e.packing || e.nombre)}</strong>
+            <small>${escapar(e.provincia)} · ${escapar(e.distrito)} · ${escapar(e.id)}</small>
+          </button>`).join("")}
+      </div>
+    </section>`).join("");
+
+  container.querySelectorAll(".assigned-zone-title").forEach(button => {
+    button.addEventListener("click", () => {
+      const zone = button.dataset.zoneToggle;
+      const items = container.querySelector(`[data-zone-items="${zone}"]`);
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!expanded));
+      if (items) items.classList.toggle("collapsed", expanded);
+      const chevron = button.querySelector(".assigned-chevron");
+      if (chevron) chevron.textContent = expanded ? "▸" : "▾";
+    });
+  });
+
+  container.querySelectorAll(".assigned-item").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.assignedId;
+      const establishment = ESTABLECIMIENTOS.find(e => e.id === id);
+      if (!establishment) return;
+
+      // Quita filtros para que el marcador asignado siempre pueda localizarse.
+      provinciaActiva = "all";
+      cultivoActivo = "all";
+      busqueda = "";
+      cropSelect.value = "all";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll(".province").forEach(b => b.classList.toggle("active", b.dataset.province === "all"));
+      actualizar();
+      const marker = marcadoresPorId.get(id);
+      if (marker) {
+        map.setView([establishment.lat, establishment.lng], 14);
+        marker.openPopup();
+      }
+    });
+  });
+}
+
 function getRadiusKm() { return Number(document.getElementById("radiusSlider").value); }
 function evaluateZoneRadius() {
   if (!zoneCenterMarker || !zoneCircle) return;
@@ -162,11 +234,17 @@ function saveZoneAssignment() {
   if (!clientsInRadius.length) { alert("No hay establecimientos dentro del radio seleccionado."); return; }
   const zone = document.getElementById("zoneSelect").value;
   const assignedCount = clientsInRadius.length;
+
+  // REEMPLAZO TOTAL: cada guardado elimina las asignaciones anteriores
+  // y conserva únicamente los establecimientos incluidos en el nuevo radio.
+  assignedZones = {};
   clientsInRadius.forEach(e => { assignedZones[e.id] = zone; });
   localStorage.setItem("mapaAgroAsignaciones", JSON.stringify(assignedZones));
+
+  renderAssignedZones();
   drawSavedZones();
   deactivateZoneMode();
-  alert(`${assignedCount} establecimientos asignados a la zona ${zone}. La asignación quedó guardada en este navegador.`);
+  alert(`${assignedCount} establecimientos asignados a la zona ${zone}. Se eliminaron las asignaciones anteriores y se guardó únicamente esta nueva asignación en este navegador.`);
 }
 function drawSavedZones() {
   zoneSavedLayer.clearLayers();
@@ -176,12 +254,8 @@ function drawSavedZones() {
     if (!e) return;
     (grouped[zone] ||= []).push(e);
   });
-  Object.entries(grouped).forEach(([zone, entries]) => {
-    const latlngs = entries.map(e => [e.lat, e.lng]);
-    if (latlngs.length > 1) {
-      L.polyline(latlngs, { color: zoneColors[zone] || "#2563eb", weight: 2, opacity: .55, dashArray: "5 5" }).addTo(zoneSavedLayer);
-    }
-  });
+  // No se trazan líneas entre establecimientos: una asignación por zona
+  // no representa una ruta ni un polígono geográfico.
 }
 
 document.getElementById("btnZoneMode").addEventListener("click", () => zoneMode ? deactivateZoneMode() : activateZoneMode());
@@ -193,3 +267,91 @@ document.getElementById("zoneSelect").addEventListener("change", () => {
   if (zoneCircle) { const c = zoneColors[document.getElementById("zoneSelect").value] || "#2563eb"; zoneCircle.setStyle({ color: c, fillColor: c }); }
 });
 drawSavedZones();
+renderAssignedZones();
+
+
+// ---------------------------------------------------------------------------
+// RUTA EN AUTOMÓVIL: selección manual + origen en mapa + orden automático
+// ---------------------------------------------------------------------------
+const routeSelectedIds = new Set();
+let routeChoosingOrigin = false;
+let routeOrigin = null;
+let routeOriginMarker = null;
+let routeLine = null;
+let routeStopsLayer = L.layerGroup().addTo(map);
+const routePanel = document.getElementById("routePanel");
+
+function updateRouteSelectionUI() {
+  document.getElementById("routeSelectedCount").textContent = routeSelectedIds.size;
+  document.getElementById("routeSelectedCount").textContent = routeSelectedIds.size;
+  document.getElementById("routeSelectedCount").parentElement.querySelector("span").textContent = routeSelectedIds.size === 1 ? "establecimiento seleccionado" : "establecimientos seleccionados";
+}
+function openRoutePanel() {
+  routePanel.classList.remove("hidden");
+  document.getElementById("btnRouteMode").classList.add("active");
+  updateRouteSelectionUI();
+}
+function closeRoutePanel() {
+  routePanel.classList.add("hidden");
+  document.getElementById("btnRouteMode").classList.remove("active");
+  routeChoosingOrigin = false;
+  map.getContainer().style.cursor = "";
+}
+document.getElementById("btnRouteMode").addEventListener("click", openRoutePanel);
+document.getElementById("closeRoute").addEventListener("click", closeRoutePanel);
+document.getElementById("chooseOrigin").addEventListener("click", () => {
+  routeChoosingOrigin = true;
+  map.getContainer().style.cursor = "crosshair";
+  document.getElementById("routeOriginText").textContent = "Haz clic en el mapa para marcar el punto de partida.";
+});
+map.on("click", event => {
+  if (!routeChoosingOrigin) return;
+  routeChoosingOrigin = false;
+  map.getContainer().style.cursor = "";
+  routeOrigin = event.latlng;
+  if (routeOriginMarker) map.removeLayer(routeOriginMarker);
+  routeOriginMarker = L.marker(routeOrigin, { icon: L.divIcon({className:"",html:'<div class="route-origin-marker"></div>',iconSize:[22,22],iconAnchor:[11,11]}), zIndexOffset:3000 }).addTo(map).bindPopup("Punto de partida");
+  document.getElementById("routeOriginText").textContent = `Origen seleccionado: ${routeOrigin.lat.toFixed(5)}, ${routeOrigin.lng.toFixed(5)}`;
+  document.getElementById("calculateRoute").disabled = routeSelectedIds.size === 0;
+});
+function distanceMeters(a,b) { return map.distance([a.lat,a.lng],[b.lat,b.lng]); }
+function optimizeStopsNearest(origin, stops) {
+  const remaining = [...stops], ordered = [];
+  let current = origin;
+  while (remaining.length) {
+    let bestIndex = 0, bestDistance = Infinity;
+    remaining.forEach((stop,index) => { const d = distanceMeters(current, stop); if (d < bestDistance) { bestDistance=d; bestIndex=index; } });
+    current = remaining.splice(bestIndex,1)[0]; ordered.push(current);
+  }
+  return ordered;
+}
+function formatDistance(m) { return m >= 1000 ? `${(m/1000).toFixed(1)} km` : `${Math.round(m)} m`; }
+function formatDuration(sec) { const mins=Math.round(sec/60); const h=Math.floor(mins/60), m=mins%60; return h ? `${h} h ${m} min` : `${mins} min`; }
+async function calculateDrivingRoute() {
+  const button = document.getElementById("calculateRoute");
+  const chosen = [...routeSelectedIds].map(id => ESTABLECIMIENTOS.find(e => e.id === id)).filter(Boolean);
+  if (!routeOrigin) { alert("Primero selecciona el punto de partida en el mapa."); return; }
+  if (!chosen.length) { alert("Selecciona al menos un establecimiento en la lista."); return; }
+  if (chosen.length > 25) { alert("Selecciona como máximo 25 establecimientos por recorrido."); return; }
+  button.disabled = true; button.textContent = "Calculando recorrido…";
+  try {
+    const ordered = optimizeStopsNearest(routeOrigin, chosen);
+    const coords = [[routeOrigin.lng,routeOrigin.lat], ...ordered.map(e => [e.lng,e.lat])].map(p => p.join(",")).join(";");
+    const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("El servicio de rutas no respondió correctamente.");
+    const data = await response.json();
+    if (data.code !== "Ok" || !data.routes?.length) throw new Error("No se pudo calcular una ruta por carretera para todos los puntos seleccionados.");
+    const route = data.routes[0];
+    if (routeLine) map.removeLayer(routeLine);
+    routeStopsLayer.clearLayers();
+    routeLine = L.geoJSON(route.geometry,{style:{color:"#2563eb",weight:5,opacity:.85}}).addTo(map);
+    ordered.forEach((e,index) => L.marker([e.lat,e.lng],{icon:L.divIcon({className:"",html:`<div class="route-stop-marker">${index+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:2500}).bindPopup(`<b>Parada ${index+1}</b><br>${escapar(e.packing||e.nombre)}<br>${escapar(e.distrito)}, ${escapar(e.provincia)}`).addTo(routeStopsLayer));
+    const bounds = routeLine.getBounds(); if (routeOriginMarker) bounds.extend(routeOriginMarker.getLatLng()); map.fitBounds(bounds,{padding:[45,45]});
+    const results = document.getElementById("routeResults");
+    results.classList.remove("hidden");
+    results.innerHTML = `<strong>Ruta optimizada</strong><div class="route-metrics"><div class="route-metric"><strong>${ordered.length}</strong><span>PARADAS</span></div><div class="route-metric"><strong>${formatDistance(route.distance)}</strong><span>DISTANCIA</span></div><div class="route-metric"><strong>${formatDuration(route.duration)}</strong><span>TIEMPO ESTIMADO</span></div></div><div><b>Orden de visita</b></div>${ordered.map((e,i)=>`<div class="route-stop">${i+1}. ${escapar(e.packing||e.nombre)} · ${escapar(e.distrito)}</div>`).join("")}`;
+  } catch (error) { alert(`${error.message} Comprueba tu conexión a internet e inténtalo nuevamente.`); }
+  finally { button.disabled = false; button.textContent = "Calcular ruta optimizada"; }
+}
+document.getElementById("calculateRoute").addEventListener("click", calculateDrivingRoute);

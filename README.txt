@@ -1,10 +1,9 @@
-MAPA AGROINDUSTRIAL DE ICA - VERSION WEB
+MAPA AGROINDUSTRIAL DE ICA - RUTA AUTOMATICA
 
 Archivos: index.html, style.css, script.js, datos.js.
 
-Para publicar: subir los cuatro archivos a la raiz del repositorio mapa-agro y activar GitHub Pages desde main / (root).
+La herramienta Ruta permite marcar establecimientos manualmente mediante casillas en la lista, elegir el origen haciendo clic en el mapa y calcular una ruta en automóvil. El orden se aproxima mediante vecino más cercano y luego se solicita el trazado vial al servicio público OSRM. La ruta no regresa al origen.
 
-Incluye filtros por provincia y cultivo, busqueda, marcadores y asignacion de zonas por radio.
+El servicio OSRM requiere conexión a internet. Su tiempo es una estimación de conducción sin tráfico en tiempo real. El servicio público puede tener límites de uso.
 
-IMPORTANTE SOBRE ASIGNACION DE ZONAS:
-Las asignaciones se guardan en el almacenamiento local del navegador (localStorage) de la persona que las realiza. No actualizan los datos publicados en GitHub ni se comparten automaticamente con otros visitantes. Si se borran los datos del navegador, se pueden perder.
+Para publicar: subir los archivos a la raíz del repositorio GitHub Pages y reemplazar los anteriores.

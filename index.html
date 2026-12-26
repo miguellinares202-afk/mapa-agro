@@ -29,11 +29,18 @@
         <button class="province" data-province="Nazca">Nazca <span id="count-nazca">0</span></button>
       </div></section>
       <section class="filter-section"><label class="section-label" for="cropSelect">🌱 FILTRAR POR CULTIVO</label><select id="cropSelect"><option value="all">Todos los cultivos</option></select></section>
+      <section class="assigned-section" aria-label="Establecimientos asignados a zonas">
+        <div class="assigned-head">
+          <div><div class="section-label">ZONAS ASIGNADAS</div><span class="assigned-subtitle">Establecimientos guardados por zona</span></div>
+          <strong id="assignedTotal" class="assigned-total">0</strong>
+        </div>
+        <div id="assignedZonesList" class="assigned-zones-list"><div class="empty">Todavía no hay establecimientos asignados.</div></div>
+      </section>
       <div class="results-head"><span class="section-label">ESTABLECIMIENTOS</span><button id="clearFilters" class="clear-btn">Limpiar filtros</button></div>
       <div id="results" class="results"></div>
       <footer>Datos de establecimientos agroindustriales · Departamento de Ica</footer>
     </aside>
-    <section class="map-area"><div class="map-toolbar"><div><strong>Distribución geográfica</strong><span id="mapSubtitle">Todos los establecimientos</span></div><div class="toolbar-actions"><button id="btnZoneMode" class="map-btn zone-action">◎ Asignar Zona</button><button id="resetMap" class="map-btn">⌖ Ver todos</button></div></div><div id="map" role="application" aria-label="Mapa interactivo de establecimientos agroindustriales de Ica"></div>
+    <section class="map-area"><div class="map-toolbar"><div><strong>Distribución geográfica</strong><span id="mapSubtitle">Todos los establecimientos</span></div><div class="toolbar-actions"><button id="btnZoneMode" class="map-btn zone-action">◎ Asignar Zona</button><button id="btnRouteMode" class="map-btn route-action">↝ Ruta</button><button id="resetMap" class="map-btn">⌖ Ver todos</button></div></div><div id="map" role="application" aria-label="Mapa interactivo de establecimientos agroindustriales de Ica"></div>
       <section id="zonePanel" class="zone-panel hidden" aria-label="Asignación de zona por radio">
         <div class="zone-panel-head"><strong>◎ Asignación de Zona por Radio</strong><button id="closeZone" aria-label="Cerrar">×</button></div>
         <p class="zone-help">☝ Arrastra el marcador en el mapa para posicionar el centro del radio.</p>
@@ -46,6 +53,16 @@
         <div class="zone-preview"><strong id="zonePreviewCount">0</strong><span>establecimientos seleccionados dentro del radio</span></div>
         <p class="zone-note">La asignación se guarda en este navegador. No modifica los datos públicos del sitio para otros visitantes.</p>
         <div class="zone-actions"><button id="cancelZone" class="secondary-btn">Cancelar</button><button id="saveZone" class="primary-btn">✓ Guardar Zona</button></div>
+      </section>
+      <section id="routePanel" class="zone-panel route-panel hidden" aria-label="Planificación de ruta">
+        <div class="zone-panel-head"><strong>↝ Ruta de visitas en automóvil</strong><button id="closeRoute" aria-label="Cerrar">×</button></div>
+        <p class="zone-help">1. Marca los establecimientos en la lista de la izquierda. 2. Pulsa «Elegir origen» y haz clic en el mapa.</p>
+        <div class="route-summary"><strong id="routeSelectedCount">0</strong><span>establecimientos seleccionados</span></div>
+        <button id="chooseOrigin" class="secondary-btn">⌖ Elegir origen en el mapa</button>
+        <div id="routeOriginText" class="route-origin-text">Origen: pendiente de seleccionar</div>
+        <button id="calculateRoute" class="primary-btn" disabled>Calcular ruta optimizada</button>
+        <div id="routeResults" class="route-results hidden"></div>
+        <p class="zone-note">El orden se optimiza mediante proximidad y el recorrido se calcula por carreteras con OSRM. El tiempo es estimado y no incorpora tráfico en tiempo real.</p>
       </section>
       <div class="map-legend"><span><i class="legend-dot ica"></i>Ica</span><span><i class="legend-dot pisco"></i>Pisco</span><span><i class="legend-dot chincha"></i>Chincha</span><span><i class="legend-dot nazca"></i>Nazca</span></div></section>
   </main>
