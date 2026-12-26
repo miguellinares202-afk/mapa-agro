@@ -73,6 +73,7 @@ function actualizar() {
     check.addEventListener("change", () => {
       if (check.checked) routeSelectedIds.add(check.dataset.routeId); else routeSelectedIds.delete(check.dataset.routeId);
       updateRouteSelectionUI();
+      clearCalculatedRoute();
     });
   });
 
@@ -107,7 +108,6 @@ document.getElementById("resetMap").addEventListener("click", () => {
   document.querySelectorAll(".province").forEach(b => b.classList.toggle("active", b.dataset.province === "all"));
   actualizar();
 });
-actualizar();
 
 // ---------------------------------------------------------------------------
 // ASIGNACIÓN DE ZONAS POR RADIO (versión web)
@@ -268,6 +268,9 @@ document.getElementById("zoneSelect").addEventListener("change", () => {
 });
 drawSavedZones();
 renderAssignedZones();
+// Limpieza defensiva de capas antiguas de asignación/ruta al cargar esta versión.
+zoneSavedLayer.clearLayers();
+zonePreviewLayer.clearLayers();
 
 
 // ---------------------------------------------------------------------------
@@ -283,8 +286,9 @@ const routePanel = document.getElementById("routePanel");
 
 function updateRouteSelectionUI() {
   document.getElementById("routeSelectedCount").textContent = routeSelectedIds.size;
-  document.getElementById("routeSelectedCount").textContent = routeSelectedIds.size;
   document.getElementById("routeSelectedCount").parentElement.querySelector("span").textContent = routeSelectedIds.size === 1 ? "establecimiento seleccionado" : "establecimientos seleccionados";
+  const calculateButton = document.getElementById("calculateRoute");
+  if (calculateButton) calculateButton.disabled = !(routeOrigin && routeSelectedIds.size > 0);
 }
 function openRoutePanel() {
   routePanel.classList.remove("hidden");
@@ -296,6 +300,12 @@ function closeRoutePanel() {
   document.getElementById("btnRouteMode").classList.remove("active");
   routeChoosingOrigin = false;
   map.getContainer().style.cursor = "";
+}
+function clearCalculatedRoute() {
+  if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+  routeStopsLayer.clearLayers();
+  const results = document.getElementById("routeResults");
+  if (results) { results.classList.add("hidden"); results.innerHTML = ""; }
 }
 document.getElementById("btnRouteMode").addEventListener("click", openRoutePanel);
 document.getElementById("closeRoute").addEventListener("click", closeRoutePanel);
@@ -312,7 +322,7 @@ map.on("click", event => {
   if (routeOriginMarker) map.removeLayer(routeOriginMarker);
   routeOriginMarker = L.marker(routeOrigin, { icon: L.divIcon({className:"",html:'<div class="route-origin-marker"></div>',iconSize:[22,22],iconAnchor:[11,11]}), zIndexOffset:3000 }).addTo(map).bindPopup("Punto de partida");
   document.getElementById("routeOriginText").textContent = `Origen seleccionado: ${routeOrigin.lat.toFixed(5)}, ${routeOrigin.lng.toFixed(5)}`;
-  document.getElementById("calculateRoute").disabled = routeSelectedIds.size === 0;
+  updateRouteSelectionUI();
 });
 function distanceMeters(a,b) { return map.distance([a.lat,a.lng],[b.lat,b.lng]); }
 function optimizeStopsNearest(origin, stops) {
@@ -335,6 +345,7 @@ async function calculateDrivingRoute() {
   if (chosen.length > 25) { alert("Selecciona como máximo 25 establecimientos por recorrido."); return; }
   button.disabled = true; button.textContent = "Calculando recorrido…";
   try {
+    clearCalculatedRoute();
     const ordered = optimizeStopsNearest(routeOrigin, chosen);
     const coords = [[routeOrigin.lng,routeOrigin.lat], ...ordered.map(e => [e.lng,e.lat])].map(p => p.join(",")).join(";");
     const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false`;
@@ -355,3 +366,7 @@ async function calculateDrivingRoute() {
   finally { button.disabled = false; button.textContent = "Calcular ruta optimizada"; }
 }
 document.getElementById("calculateRoute").addEventListener("click", calculateDrivingRoute);
+
+// Render inicial después de inicializar filtros, zonas y selección de ruta.
+actualizar();
+updateRouteSelectionUI();
