@@ -107,11 +107,10 @@ function limpiarTodosLosFiltros() {
     b.classList.toggle("active", b.dataset.province === "all")
   );
 
-  // Restablece también la selección de ruta en ZONAS ASIGNADAS:
-  // todos los establecimientos que continúan asignados vuelven a marcarse.
-  if (typeof routeSelectedIds !== "undefined" && typeof assignedZones !== "undefined") {
+  // Limpia también las casillas de selección de ZONAS ASIGNADAS.
+  // Las asignaciones guardadas se conservan; solo se desmarcan para la ruta.
+  if (typeof routeSelectedIds !== "undefined") {
     routeSelectedIds.clear();
-    Object.keys(assignedZones).forEach(id => routeSelectedIds.add(id));
     if (typeof renderAssignedZones === "function") renderAssignedZones();
     if (typeof clearCalculatedRoute === "function") clearCalculatedRoute();
     if (typeof updateRouteSelectionUI === "function") updateRouteSelectionUI();
