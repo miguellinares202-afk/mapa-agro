@@ -53,9 +53,15 @@
   font-weight: 700;
   line-height: 1.25;
   padding: 4px 7px;
-  white-space: normal;
-  max-width: 190px;
+  /* Mantener cada nombre en una sola línea. Los nombres largos
+     se recortan visualmente con puntos suspensivos para evitar saltos. */
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
   min-width: 55px;
+  vertical-align: middle;
   pointer-events: none;
 }
 .agro-map-label::before {
