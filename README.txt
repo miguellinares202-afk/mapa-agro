@@ -27,3 +27,10 @@ Actualización del punto de referencia compartido:
 - Al volver a abrir la página, se recupera el punto de referencia guardado en ese navegador.
 - «Borrar rutas» elimina el recorrido dibujado, pero conserva el punto de referencia y los establecimientos asignados/seleccionados.
 - Para cambiar el origen, vuelve a Asignar Zona, mueve el marcador y guarda la nueva asignación.
+
+
+Actualización 01/01/2027 – Etiquetas en el mapa:
+- Los nombres de las agroexportadoras aparecen permanentemente junto a sus marcadores.
+- Las etiquetas muestran el nombre de Packing; si no está disponible, utilizan el nombre del establecimiento o su ID.
+- Al seleccionar un marcador se mantiene la ventana emergente con el detalle del establecimiento.
+- La etiqueta se actualiza junto con los filtros de provincia, cultivo y búsqueda.

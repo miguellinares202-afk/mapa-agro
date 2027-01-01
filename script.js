@@ -56,7 +56,16 @@ function actualizar() {
       html: `<div class="marker-pin" style="--pin:${color}"><span>🌱</span></div>`,
       iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -25]
     });
-    const marker = L.marker([e.lat, e.lng], { icon }).bindPopup(popup(e)).bindTooltip(escapar(e.packing));
+    const nombreMapa = e.packing || e.nombre || e.id;
+    const marker = L.marker([e.lat, e.lng], { icon })
+      .bindPopup(popup(e))
+      .bindTooltip(escapar(nombreMapa), {
+        permanent: true,
+        direction: "right",
+        offset: [10, -7],
+        opacity: 0.96,
+        className: "agro-map-label"
+      });
     capaMarcadores.addLayer(marker);
     marcadoresPorId.set(e.id, marker);
   });
