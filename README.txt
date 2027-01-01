@@ -34,3 +34,10 @@ Actualización 01/01/2027 – Etiquetas en el mapa:
 - Las etiquetas muestran el nombre de Packing; si no está disponible, utilizan el nombre del establecimiento o su ID.
 - Al seleccionar un marcador se mantiene la ventana emergente con el detalle del establecimiento.
 - La etiqueta se actualiza junto con los filtros de provincia, cultivo y búsqueda.
+
+
+Actualización: orden de paradas en ZONAS ASIGNADAS
+- Al calcular una ruta optimizada, la lista de ZONAS ASIGNADAS se reordena con la misma secuencia de visitas que aparece en el recorrido.
+- Cada establecimiento incluido muestra un número de parada.
+- El orden se guarda en el navegador y se mantiene al volver a abrir la página.
+- Si se cambia la selección de casillas o se guarda una nueva zona, se elimina el orden anterior para evitar mostrar una secuencia desactualizada.

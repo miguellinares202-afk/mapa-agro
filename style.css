@@ -72,3 +72,8 @@
 .leaflet-tooltip.agro-map-label:before {
   border-right-color: #cbd9ce !important;
 }
+
+
+/* Numeración de establecimientos según el orden de la última ruta calculada */
+.assigned-route-number{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 4px;margin-right:6px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:10px;font-weight:800;vertical-align:middle;box-shadow:0 1px 3px #1d4ed833}
+.assigned-subtitle{transition:color .2s ease}

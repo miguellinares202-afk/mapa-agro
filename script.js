@@ -152,6 +152,21 @@ try { assignedZones = JSON.parse(localStorage.getItem("mapaAgroAsignaciones") ||
 // seleccionados para incluirse en la próxima ruta.
 const routeSelectedIds = new Set(Object.keys(assignedZones));
 
+// Conserva el orden de la última ruta calculada para mostrarlo también
+// en la lista «ZONAS ASIGNADAS» y recuperarlo al volver a abrir el sitio.
+let lastRouteOrderIds = [];
+try {
+  const savedOrder = JSON.parse(localStorage.getItem("mapaAgroOrdenRuta") || "[]");
+  if (Array.isArray(savedOrder)) {
+    lastRouteOrderIds = savedOrder.filter(id => Object.prototype.hasOwnProperty.call(assignedZones, id));
+  }
+} catch { lastRouteOrderIds = []; }
+
+function clearRouteOrder() {
+  lastRouteOrderIds = [];
+  localStorage.removeItem("mapaAgroOrdenRuta");
+}
+
 function renderAssignedZones() {
   const container = document.getElementById("assignedZonesList");
   const totalElement = document.getElementById("assignedTotal");
@@ -162,6 +177,23 @@ function renderAssignedZones() {
     const establishment = ESTABLECIMIENTOS.find(e => e.id === id);
     if (establishment && grouped[zone]) grouped[zone].push(establishment);
   });
+
+  // Si ya se calculó una ruta, ordenar la lista según su secuencia de visita.
+  // Los establecimientos no incluidos en esa ruta quedan después, conservando
+  // el orden en que fueron guardados en la zona.
+  const routeOrderIndex = new Map(lastRouteOrderIds.map((id, index) => [id, index]));
+  Object.values(grouped).forEach(entries => {
+    entries.sort((a, b) => {
+      const orderA = routeOrderIndex.has(a.id) ? routeOrderIndex.get(a.id) : Number.MAX_SAFE_INTEGER;
+      const orderB = routeOrderIndex.has(b.id) ? routeOrderIndex.get(b.id) : Number.MAX_SAFE_INTEGER;
+      return orderA - orderB;
+    });
+  });
+
+  const subtitle = document.querySelector(".assigned-subtitle");
+  if (subtitle) subtitle.textContent = lastRouteOrderIds.length
+    ? "Orden de visita de la última ruta calculada"
+    : "Establecimientos guardados por zona";
 
   const total = Object.values(grouped).reduce((sum, entries) => sum + entries.length, 0);
   totalElement.textContent = total;
@@ -179,14 +211,20 @@ function renderAssignedZones() {
         <span class="assigned-zone-count">${entries.length} <span class="assigned-chevron">▾</span></span>
       </button>
       <div class="assigned-zone-items" data-zone-items="${escapar(zone)}">
-        ${entries.map(e => `
+        ${entries.map(e => {
+          const stopIndex = routeOrderIndex.has(e.id) ? routeOrderIndex.get(e.id) : -1;
+          const stopBadge = stopIndex >= 0
+            ? `<span class="assigned-route-number" title="Orden de visita">${stopIndex + 1}</span>`
+            : "";
+          return `
           <div class="assigned-item-row">
             <input type="checkbox" class="route-assigned-check" data-route-id="${escapar(e.id)}" aria-label="Incluir ${escapar(e.packing || e.nombre)} en la ruta" ${routeSelectedIds.has(e.id) ? "checked" : ""}>
             <button class="assigned-item" type="button" data-assigned-id="${escapar(e.id)}">
-              <strong>${escapar(e.packing || e.nombre)}</strong>
+              <strong>${stopBadge}${escapar(e.packing || e.nombre)}</strong>
               <small>${escapar(e.provincia)} · ${escapar(e.distrito)} · ${escapar(e.id)}</small>
             </button>
-          </div>`).join("")}
+          </div>`;
+        }).join("")}
       </div>
     </section>`).join("");
 
@@ -206,8 +244,11 @@ function renderAssignedZones() {
     check.addEventListener("change", () => {
       if (check.checked) routeSelectedIds.add(check.dataset.routeId);
       else routeSelectedIds.delete(check.dataset.routeId);
+      // Al cambiar las paradas, el orden anterior deja de representar la ruta actual.
+      clearRouteOrder();
       updateRouteSelectionUI();
       clearCalculatedRoute();
+      renderAssignedZones();
     });
   });
 
@@ -288,6 +329,8 @@ function saveZoneAssignment() {
   assignedZones = {};
   clientsInRadius.forEach(e => { assignedZones[e.id] = zone; });
   localStorage.setItem("mapaAgroAsignaciones", JSON.stringify(assignedZones));
+  // La nueva asignación requiere calcular una nueva secuencia de visita.
+  clearRouteOrder();
 
   // El nuevo conjunto asignado se selecciona automáticamente para la ruta.
   routeSelectedIds.clear();
@@ -429,6 +472,13 @@ async function calculateDrivingRoute() {
     const data = await response.json();
     if (data.code !== "Ok" || !data.routes?.length) throw new Error("No se pudo calcular una ruta por carretera para todos los puntos seleccionados.");
     const route = data.routes[0];
+
+    // Guardar y reflejar en «ZONAS ASIGNADAS» el mismo orden optimizado
+    // usado para numerar las paradas y construir el recorrido por carretera.
+    lastRouteOrderIds = ordered.map(e => e.id);
+    localStorage.setItem("mapaAgroOrdenRuta", JSON.stringify(lastRouteOrderIds));
+    renderAssignedZones();
+
     if (routeLine) map.removeLayer(routeLine);
     routeStopsLayer.clearLayers();
     routeLine = L.geoJSON(route.geometry,{style:{color:"#2563eb",weight:5,opacity:.85}}).addTo(map);
