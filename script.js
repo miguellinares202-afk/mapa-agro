@@ -64,6 +64,10 @@ function actualizar() {
         direction: "right",
         offset: [10, -7],
         opacity: 0.96,
+        // Leaflet usa 200 px por defecto y puede forzar el salto de línea.
+        // El nombre más largo del catálogo cabe en este ancho sin partirse.
+        minWidth: 55,
+        maxWidth: 520,
         className: "agro-map-label"
       });
     capaMarcadores.addLayer(marker);
